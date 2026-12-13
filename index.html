@@ -303,6 +303,32 @@ details.more summary::before { content: "+ "; } details.more[open] summary::befo
 }
 .theme-mobile { display: none !important; }
 </style>
+<style>
+.tide { pointer-events: none; color: var(--navy); }
+.mural-wrap .tide { position: absolute; width: 78%; left: 10%; top: 17%; }
+.mural-wrap:has(.tide) .mural > g:first-of-type { display: none; }
+.head .tide { width: min(30%, 154px); margin-left: auto; flex: none; }
+@media(max-width:640px) {
+  .head { gap: 9px; }
+  .head .tide { width: 24%; }
+  .head h2 { font-size: 25px; }
+  #journey .head .tide { display:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: view()) {
+    .pub, .row, .log li, .laurel, .news li {
+      animation: surface linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    @keyframes surface {
+      from { opacity: .25; translate: 0 20px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+}
+</style>
+<script defer src="assets/tide.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
