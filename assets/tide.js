@@ -87,7 +87,8 @@
     }else{
       const title=canvas.parentElement.querySelector('h2').getBoundingClientRect();
       const space=Math.max(0,canvas.parentElement.getBoundingClientRect().right-title.right-rect.width-12);
-      canvas.style.transform='translateX('+(-space*Math.sin(Math.PI*p))+'px)';
+      const travel=kind==='bird' ? p : Math.sin(Math.PI*p);
+      canvas.style.transform='translateX('+(-space*travel)+'px)';
     }
     ctx.setTransform(2,0,0,2,0,0);
     ctx.clearRect(0,0,600,560);
@@ -98,8 +99,10 @@
       ctx.save();
       if(scene && name==='bird'){
         ctx.translate(262+137*p,168+86*p);
-        ctx.scale(1-.39*p,1-.39*p);
-        ctx.translate(-238,-168);
+        // The source beak points left; the mural travels right on scroll down.
+        const size=1-.39*p;
+        ctx.scale(-size,size);
+        ctx.translate(-246,-168);
       }else if(scene && name==='ship'){
         ctx.translate(98*p,-9*Math.sin(p*Math.PI));
       }else if(scene){
