@@ -1,84 +1,112 @@
-// A single character atlas, shared by the mural and the chapter headings.
 (() => {
+  const mural = document.querySelector('.mural');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mural = document.querySelector('.mural-wrap');
-  const atlas = document.createElement('canvas');
-  atlas.width = 480;
-  atlas.height = 200;
-  const pen = atlas.getContext('2d');
+  const mask = document.createElement('canvas');
+  mask.width = 600;
+  mask.height = 560;
+  const pen = mask.getContext('2d', {willReadFrequently:true});
   if (!pen || !window.IntersectionObserver) return;
 
-  // Back, flukes, ventral pleats and near flipper.
-  function fill(path, shade) {
-    pen.fillStyle = shade;
-    pen.fill(new Path2D(path));
-  }
-  fill('M18 84 Q9 60 68 47 C149 21 209 51 263 69 Q285 64 301 50 L298 76 C352 94 385 98 408 61 Q382 54 368 18 Q406 19 420 44 Q443 21 473 32 Q446 64 426 64 C399 140 297 97 210 136 Q90 172 18 84Z','#fff');
-  fill('M18 82 Q96 117 209 101 L250 125 Q97 184 18 82','#888');
-  fill('M128 105 Q170 107 237 169 Q163 177 128 105','#ddd');
-  const pixels = pen.getImageData(0,0,480,200).data;
-  const points = [];
-  for (let y=0; y<200; y+=8) {
-    for (let x=0; x<480; x+=6) {
-      const i = (y*480+x)*4;
-      if (pixels[i+3]<128 || Math.hypot(x-78,y-80)<10) continue;
-      const ink = pixels[i];
-      const band = Math.sin(x*.14-y*.08);
-      const chars = ink<180 ? '/:.' : y<65+band*6 ? '#%8@' : '01+=<>*';
-      points.push({x,y, char:chars[(x/6*13+y/8*7+x*y)%chars.length],
-        alpha:ink<180 ? .52 : .84+.15*band});
+  // Sample the actual mural geometry once, retaining strokes, fills and gilt details.
+  function sample(symbol) {
+    pen.resetTransform();
+    pen.clearRect(0,0,600,560);
+    const matrix = symbol.transform.baseVal.consolidate()?.matrix;
+    if (matrix) pen.setTransform(matrix);
+    for (const el of symbol.matches('circle') ? [symbol] : symbol.children) {
+      const path = new Path2D(el.getAttribute('d') || '');
+      if (el.matches('circle')) path.arc(el.cx.baseVal.value,el.cy.baseVal.value,el.r.baseVal.value,0,2*Math.PI);
+      if (el.matches('.m-l')) {
+        pen.strokeStyle='#fff';
+        pen.lineWidth=4;
+        pen.stroke(path);
+      } else {
+        pen.fillStyle=el.matches('.m-gold-fill')?'#f00':'#888';
+        pen.fill(path);
+      }
     }
+    const data=pen.getImageData(0,0,600,560).data;
+    const result=[];
+    for(let y=0;y<560;y+=5) for(let x=0;x<600;x+=4){
+      const i=4*(600*y+x);
+      if(data[i+3]<70) continue;
+      const gold=data[i+1]<60;
+      const edge=data[i+1]>185;
+      const chars=gold?'*+×#':edge?'#%01':'/:+=·';
+      result.push({x,y,gold,edge,char:chars[(x/4*17+y/5*7)%chars.length]});
+    }
+    return result;
   }
-
+  const symbols = {};
+  for(const el of mural.querySelectorAll('[data-symbol]')) symbols[el.dataset.symbol]=sample(el);
   const visible = new Set();
   let frame=0, last=-100;
   const watch = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (e.isIntersecting) visible.add(e.target);
+    for(const e of entries) {
+      if(e.isIntersecting) visible.add(e.target);
       else visible.delete(e.target);
     }
     wake();
   });
-  for (const host of [mural,...document.querySelectorAll('.card:not(.has-mural) .head')]) {
-    const sea = document.createElement('canvas');
-    sea.className = 'tide';
-    sea.setAttribute('aria-hidden','true');
-    sea.width=1200;
-    sea.height=440;
-    host.append(sea);
-    watch.observe(sea);
+  function mount(host,kind){
+    const canvas=document.createElement('canvas');
+    canvas.className='tide';
+    canvas.dataset.kind=kind;
+    canvas.setAttribute('aria-hidden','true');
+    canvas.width=1200;
+    canvas.height=kind==='scene'?1120:440;
+    host.append(canvas);
+    watch.observe(canvas);
   }
-  function paint(sea,t) {
-    const ctx=sea.getContext('2d');
-    const hero=sea.parentElement===mural;
-    const style=getComputedStyle(sea);
-    const p=reduced.matches ? 0 : hero ? Math.min(1,Math.max(0,scrollY/innerHeight))
-      : 1-sea.getBoundingClientRect().top/innerHeight;
+  mount(mural.parentElement,'scene');
+  document.querySelectorAll('.card:not(.has-mural) .head').forEach((h,i)=>{
+    mount(h,['bird','ship','sun','bird'][i%4]);
+  });
+
+  function paint(canvas,t){
+    const ctx=canvas.getContext('2d');
+    const kind=canvas.dataset.kind;
+    const scene=kind==='scene';
+    const style=getComputedStyle(canvas);
+    const ink=style.color;
+    const gold=style.getPropertyValue('--gold');
+    const p=reduced.matches?0:scene?Math.min(1,Math.max(0,scrollY/innerHeight))
+      :1-canvas.getBoundingClientRect().top/innerHeight;
     ctx.setTransform(2,0,0,2,0,0);
-    ctx.clearRect(0,0,600,220);
-    ctx.fillStyle=style.color;
-    ctx.font='bold 10px monospace';
-    ctx.globalAlpha=.38;
-    for(let i=0;i<90;i++){
-      const x=600-((i*137+t*9+p*210)%600);
-      const y=16+(i*47)%190+5*Math.sin(t+i);
-      ctx.fillText(i%6 ? '·' : '+',x,y);
+    ctx.clearRect(0,0,600,560);
+    ctx.font='bold 7.2px monospace';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    for(const name of scene?['bird','ship','sun']:[kind]){
+      ctx.save();
+      if(!scene){
+        const [cx,cy,k]={bird:[248,182,.95],ship:[230,380,1.65],sun:[522,92,2.2]}[name];
+        ctx.translate(450,110);
+        ctx.scale(k,k);
+        ctx.translate(-cx,-cy);
+      }
+      for(const point of symbols[name]){
+        let {x,y,gold:g,edge,char}=point;
+        ctx.fillStyle=g?gold:ink;
+        ctx.globalAlpha=g||edge?1:.58;
+        if(name==='bird'){
+          const wing=Math.min(1,Math.abs(x-235)/175);
+          y+=y<175?wing*wing*26*Math.sin(t*1.8+p*5):wing*6*Math.sin(t*2-x*.04);
+          x+=scene ? 24-p*18 : -p*42;
+          y-=p*20;
+        }else if(name==='ship'){
+          y+=4*Math.sin(t*1.7+p*6)+(x-230)*.045*Math.cos(t*1.7);
+          x+=p*46;
+        }else{
+          const r=Math.hypot(x-522,y-92);
+          ctx.globalAlpha=.75+.25*Math.cos(r*.25-t*2-p*10);
+          if(r<22) char='#';
+        }
+        ctx.fillText(char,x,y);
+      }
+      ctx.restore();
     }
-    ctx.save();
-    ctx.translate(94-p*104+9*Math.sin(t*.6),32+4*Math.sin(t));
-    ctx.rotate(.025+.02*Math.sin(t));
-    for(const {x,y,char,alpha} of points){
-      const u=x/480;
-      const dy=20*u*u*Math.sin(t*1.6-5*u+p*7);
-      ctx.globalAlpha=alpha;
-      ctx.fillText(char,x,y+dy);
-    }
-    ctx.globalAlpha=1;
-    ctx.fillStyle=style.getPropertyValue('--gold');
-    ctx.beginPath();
-    ctx.arc(78,78,5,0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
+    if(scene) mural.classList.add('rendered');
   }
   function wake(){
     if(!frame && visible.size && !document.hidden) frame=requestAnimationFrame(draw);
@@ -86,7 +114,7 @@
   function draw(now){
     frame=0;
     if(reduced.matches || now-last>=40){
-      for(const sea of visible) paint(sea,reduced.matches ? 0 : now/1000);
+      for(const canvas of visible) paint(canvas,reduced.matches?0:now/1000);
       last=now;
     }
     if(!reduced.matches) wake();
