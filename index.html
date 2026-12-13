@@ -78,6 +78,33 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .chart .xmark { fill: none; stroke: var(--chart-red); stroke-width: 3; stroke-linecap: round; opacity: calc(var(--chart-op) * 5); }
 .chart .coast { fill: var(--chart); opacity: calc(var(--chart-op) * .3); }
 
+/* The chart drifts below the stationary reading surface. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart { overflow: hidden; }
+  .chart .sky { position: absolute; inset: 0; }
+  .chart > svg { position: absolute; inset: -5% -2%; width: 104%; height: 110%; animation: swell 16s ease-in-out infinite alternate; }
+  .chart .route { animation: current 12s linear infinite; }
+  .chart .star1, .chart .star2 { transform-box: fill-box; transform-origin: center; animation: compass 9s ease-in-out infinite alternate; }
+  .chart .spark { position: absolute; width: 8px; height: 8px; background: var(--gold);
+    clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+    animation: glint 5s ease-in-out infinite alternate; }
+  .chart .spark:nth-child(3n) { background: var(--chart); animation-duration: 7s; }
+  .chart .spark:nth-child(even) { width: 5px; height: 5px; animation-duration: 4s; }
+  @keyframes glint {
+    from { opacity: .1; transform: translateY(6px) scale(.65); }
+    to { opacity: .66; transform: translateY(-8px) scale(1.15); }
+  }
+  @keyframes swell { from { transform: translate(-.6%, -.9%); } to { transform: translate(.6%, .9%); } }
+  @keyframes current { to { stroke-dashoffset: -90; } }
+  @keyframes compass { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  @supports (animation-timeline: scroll()) {
+    .chart > svg { animation: swell 16s ease-in-out infinite alternate, chart-drift linear both; animation-timeline: auto, scroll(root); }
+    .chart .sky { inset: -14% 0; animation: sky-drift linear both; animation-timeline: scroll(root); }
+    @keyframes chart-drift { from { translate: 0 3%; } to { translate: 0 -3%; } }
+    @keyframes sky-drift { from { translate: 0 10%; } to { translate: 0 -10%; } }
+  }
+}
+
 /* ===== Layout ===== */
 .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 40px 32px 0; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .side { position: sticky; top: 32px; }
@@ -596,6 +623,21 @@ details.more summary::before { content: "+ "; } details.more[open] summary::befo
   }
   moveShip('about');
 })();
+</script>
+<script>
+  // Keep the star field sparse around the profile and denser at the outer edges.
+  const sky = document.createElement('div');
+  sky.className = 'sky';
+  for (let i = 0; i < 42; i++) {
+    const star = document.createElement('span');
+    star.className = 'spark';
+    const edge = i % 2 ? 'right' : 'left';
+    star.style[edge] = (1 + (i * 7.37) % (i % 3 ? 10 : 38)) + '%';
+    star.style.top = (i * 61.803 % 100) + '%';
+    star.style.animationDelay = -(i * 1.73 % 9) + 's';
+    sky.append(star);
+  }
+  document.querySelector('.chart').append(sky);
 </script>
 </body>
 </html>
