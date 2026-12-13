@@ -63,6 +63,7 @@
     mount(h,['bird','ship','sun','bird'][i%4]);
   });
 
+  const halos=mural.querySelectorAll('circle[cx="522"]:not([data-symbol])');
   function paint(canvas,t){
     const ctx=canvas.getContext('2d');
     const kind=canvas.dataset.kind;
@@ -70,8 +71,24 @@
     const style=getComputedStyle(canvas);
     const ink=style.color;
     const gold=style.getPropertyValue('--gold');
-    const p=reduced.matches?0:scene?Math.min(1,Math.max(0,scrollY/innerHeight))
-      :1-canvas.getBoundingClientRect().top/innerHeight;
+    // Measure the mural in its own coordinates so a short swipe works on tall screens too.
+    const rect=canvas.getBoundingClientRect();
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    const progress=scene
+      ? clamp(scrollY/(Math.max(0,rect.top+scrollY-40)+rect.height*.62))
+      : clamp((innerHeight-rect.top)/(innerHeight*.85));
+    const p=reduced.matches ? 0 : progress;
+    const sunX=-192*p, sunY=-30*p;
+    if(scene){
+      // Keep both SVG halos attached to the character sun.
+      for(const ring of halos){
+        ring.setAttribute('transform', 'translate('+sunX+' '+sunY+')');
+      }
+    }else{
+      const title=canvas.parentElement.querySelector('h2').getBoundingClientRect();
+      const space=Math.max(0,canvas.parentElement.getBoundingClientRect().right-title.right-rect.width-12);
+      canvas.style.transform='translateX('+(-space*Math.sin(Math.PI*p))+'px)';
+    }
     ctx.setTransform(2,0,0,2,0,0);
     ctx.clearRect(0,0,600,560);
     ctx.font='bold 7.2px monospace';
@@ -79,9 +96,17 @@
     ctx.textBaseline='middle';
     for(const name of scene?['bird','ship','sun']:[kind]){
       ctx.save();
-      if(!scene){
+      if(scene && name==='bird'){
+        ctx.translate(262+137*p,168+86*p);
+        ctx.scale(1-.39*p,1-.39*p);
+        ctx.translate(-238,-168);
+      }else if(scene && name==='ship'){
+        ctx.translate(98*p,-9*Math.sin(p*Math.PI));
+      }else if(scene){
+        ctx.translate(sunX,sunY);
+      }else{
         const [cx,cy,k]={bird:[248,182,.95],ship:[230,380,1.65],sun:[522,92,2.2]}[name];
-        ctx.translate(450,110);
+        ctx.translate(410-175*p,110);
         ctx.scale(k,k);
         ctx.translate(-cx,-cy);
       }
@@ -91,12 +116,9 @@
         ctx.globalAlpha=g||edge?1:.58;
         if(name==='bird'){
           const wing=Math.min(1,Math.abs(x-235)/175);
-          y+=y<175?wing*wing*26*Math.sin(t*1.8+p*5):wing*6*Math.sin(t*2-x*.04);
-          x+=scene ? 24-p*18 : -p*42;
-          y-=p*20;
+          y+=y<175?wing*wing*12*Math.sin(t*1.8+p*5):wing*6*Math.sin(t*2-x*.04);
         }else if(name==='ship'){
           y+=4*Math.sin(t*1.7+p*6)+(x-230)*.045*Math.cos(t*1.7);
-          x+=p*46;
         }else{
           const r=Math.hypot(x-522,y-92);
           ctx.globalAlpha=.75+.25*Math.cos(r*.25-t*2-p*10);
@@ -113,7 +135,7 @@
   }
   function draw(now){
     frame=0;
-    if(reduced.matches || now-last>=40){
+    if(reduced.matches || now-last>=30){
       for(const canvas of visible) paint(canvas,reduced.matches?0:now/1000);
       last=now;
     }
