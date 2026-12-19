@@ -11,3 +11,62 @@ footer{padding:0 0 28px;display:flex;justify-content:space-between;gap:20px;font
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media(forced-colors:active){*{scrollbar-color:auto}.seal{color:CanvasText}}
 
 .entry-star{flex:none;color:var(--gold-ink);font:16px/1 Georgia,serif}.entry h3 a{min-width:0;overflow-wrap:anywhere}
+
+.harbour,.bar {display:flex;align-items:center;gap:12px}
+.harbour {justify-content:space-between;padding:32px 0}
+.harbour .eyebrow {margin:0 0 8px}
+.harbour h1 {font:600 clamp(38px,5vw,64px)/1 var(--font-head);letter-spacing:-.035em}
+.harbour h1 span {color:var(--gold-ink)}
+.horizon {width:50%;color:var(--navy)}
+@media(prefers-reduced-motion:no-preference){
+  .sailing {animation:sail 8s ease-in-out infinite alternate}
+  @keyframes sail {to{transform:translate(12px,-2px)}}
+}
+.ink {background:var(--navy);color:var(--card);display:inline-block;padding:8px 18px;border:0;border-radius:7px;font:600 15px/1.5 var(--font-body)}
+.ink:hover {background:var(--blue);color:var(--card);text-decoration:none}
+.harbour .ink {margin-top:18px}
+#desk {font:15px/1.6 var(--font-body)}
+#desk button,#desk select {min-width:0;border-radius:7px;cursor:pointer}
+#desk select {padding:8px;background:var(--card);color:var(--navy);border:1px solid var(--line);font:inherit}
+.actions {margin-bottom:16px;flex-wrap:wrap;gap:8px}
+#drafts {max-width:35%;margin-right:auto;text-overflow:ellipsis}
+.sheet,dialog {background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);color:var(--ink)}
+.sheet {padding:28px clamp(22px,7vw,94px) 14px;border-top:2px solid var(--gold)}
+.meta,.bottom {color:var(--muted);font-size:13px}
+#desk #kind {background:transparent;border:none;padding-left:0;color:var(--gold-ink);font-weight:600}
+#status,#remove,#preview {margin-left:auto}
+#desk textarea {display:block;border:none;resize:none;background:transparent;color:var(--ink);width:100%;padding:0;outline:none}
+#desk #title {font:600 clamp(32px,4vw,46px)/1.35 var(--font-head),var(--font-cjk);color:var(--navy);margin:16px 0}
+.tools,.bottom {border-top:1px solid var(--line);padding:9px 0;gap:5px}
+.tools {border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.tools button,.bottom button {background:transparent;border:none;padding:5px 10px;font-size:14px}
+.tools button:hover,.bottom button:hover,#desk button[aria-pressed=true] {background:var(--tint);color:var(--navy)}
+#desk #body,#rendered {margin:24px 0;min-height:42vh;font:19px/1.95 Georgia,var(--font-cjk);overflow-wrap:anywhere;tab-size:4}
+#desk [hidden] {display:none}
+#desk textarea::placeholder {color:var(--muted)}
+.bottom {gap:16px}
+dialog {width:min(460px,94%);padding:26px}
+dialog::backdrop {background:#091d3766}
+#desk #source {background:var(--tint);padding:12px;margin:14px auto;font-size:14px}
+#close {margin-right:auto}
+body:has(.focused) :is(.mast,footer,.harbour),.focused .actions>:not(#focusMode) {display:none}
+.focused .actions {justify-content:flex-end;padding-top:12px}
+@media(max-width:700px){
+  .harbour {padding:26px 0;gap:0}
+  .harbour .eyebrow {font-size:9px}
+  .horizon {width:40%}
+  #desk .harbour h1 {font-size:30px}
+  .sheet {padding:14px 16px}
+  #drafts {max-width:100%;flex:1 0 65%}
+  #focusMode {margin-right:auto}
+  #desk .tools {gap:0}
+  #desk .tools button {padding:6px;font-size:13px}
+  #desk #body,#rendered {font-size:17px}
+  .bottom {gap:7px;font-size:12px}
+  .bottom button {padding:4px}
+}
+
+#drafts {width:210px}
+#desk #body,#desk #title {field-sizing:content;overflow:hidden}
+#desk #title {min-height:1.35em}
+#desk textarea:focus-visible {outline:1px solid var(--gold);outline-offset:6px}

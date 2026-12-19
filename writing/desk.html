@@ -1,0 +1,36 @@
+<div id="desk">
+<header class="harbour"><div><p class="eyebrow">Boshi Zhang &nbsp; / &nbsp; Writing</p><h1>Writing desk<span>.</span></h1></div><!-- horizon --></header>
+<div class="bar actions">
+<select id="drafts" aria-label="Local drafts"></select>
+<button id="create">＋ New</button>
+<button id="focusMode" aria-pressed="false">Focus</button>
+<button id="download">Export .md</button>
+<button class="ink" id="publish">Publish ↗</button>
+</div>
+<div class="sheet">
+<div class="bar meta"><select id="kind" aria-label="Article type"><option>Essay</option><option value="Research note">Technical note</option><option>Field note</option></select>
+<span id="status" role="status">Local draft</span></div>
+<textarea id="title" rows="1" placeholder="Untitled" aria-label="Article title"></textarea>
+<div class="bar tools">
+<button data-format="heading" title="Heading">H2</button>
+<button data-format="bold" title="Bold"><b>B</b></button>
+<button data-format="italic" title="Italic"><i>I</i></button>
+<button data-format="quote" title="Quote">❝</button>
+<button data-format="list" title="List">☷</button>
+<button data-format="link" title="Link">↗</button>
+<button data-format="code" title="Code block">&lt;/&gt;</button>
+<button id="preview" aria-pressed="false">Preview</button>
+</div>
+<textarea id="body" rows="9" placeholder="Start writing…" aria-label="Article body in Markdown"></textarea>
+<article hidden id="rendered" class="prose"></article>
+<div class="bar bottom"><span id="count"></span><span>Markdown</span><button id="remove">Delete draft</button></div>
+</div>
+<dialog id="share">
+<h2>Publish to Writing</h2>
+<p>Copy your article, then paste it into the new file on GitHub. Commit to main to make it public.</p>
+<textarea id="source" readonly rows="5" aria-label="Article with metadata"></textarea>
+<div class="bar"><button id="close">Cancel</button><button id="copy">Copy</button><a class="ink" id="github" target="_blank" rel="noopener">GitHub ↗</a></div>
+</dialog>
+</div>
+<script defer src="/writing/markdown-it.min.js"></script>
+<script defer src="/writing/desk.js"></script>

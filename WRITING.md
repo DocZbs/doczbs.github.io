@@ -48,3 +48,8 @@ git push
 `draft: true` 不进入网站、目录或 RSS。**仓库是公开的，已提交的草稿源码仍可在 GitHub 被查看**；私密草稿请保存在仓库外，准备发布时再移入。
 
 `content/posts/first-entry.md` 是草稿模板，不会发布。没有实际文章时，网站显示真实的空目录，不显示示例文章。
+
+## 在线写作台
+
+打开 /writing/desk/，直接输入标题和 Markdown。草稿只在当前设备、当前浏览器保存，清理站点数据会删除它们。换设备前用 Export .md 备份。
+Publish → Copy → GitHub，将复制的全文粘贴进新文件，确认后提交到 main。已发布文章再次修改时，请在 GitHub 编辑原文件，避免重复新建。desk 是保留路径。

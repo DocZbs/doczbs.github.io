@@ -41,19 +41,19 @@ def build(out):
     # Only the generated Writing directory is replaced; published source never contains drafts.
     if dest.exists(): shutil.rmtree(dest)
     dest.mkdir()
-    for name in ['writing.css','writing.js']:
+    for name in ['writing.css','writing.js','desk.js','markdown-it.min.js','markdown-it-LICENSE.txt']:
         shutil.copy2(ROOT/'writing'/name,dest/name)
     homepage=(ROOT/'index.html').read_text()
     (dest/'theme.css').write_text(homepage[homepage.index(':root {'):homepage.index('/* ===== Base ===== */')])
     posts=[]
     for path in (ROOT/'content/posts').glob('*.md'):
         text=path.read_text()
-        parts=text.split('---',2)
+        parts=re.split(r'^---[ \t]*$',text,maxsplit=2,flags=re.M)
         if len(parts)!=3 or parts[0].strip(): raise ValueError(f'{path.name}: YAML frontmatter required')
         meta=yaml.safe_load(parts[1]) or {}
         if meta.get('draft',True) is not False: continue
         slug=path.stem
-        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug): raise ValueError(f'Invalid slug: {slug}')
+        if slug=='desk' or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug): raise ValueError(f'Invalid slug: {slug}')
         title=meta.get('title','').strip()
         if not title: raise ValueError(f'{slug}: title required')
         date=dt.date.fromisoformat(str(meta['date']))
@@ -61,9 +61,9 @@ def build(out):
         if kind not in ['Essay','Research note','Field note']: raise ValueError(f'{slug}: unknown kind')
         md=markdown.Markdown(extensions=['extra','toc','sane_lists'],extension_configs={'toc':{'permalink':False}})
         content=md.convert(parts[2])
-        words=len(re.findall(r'\w+|[\u4e00-\u9fff]',parts[2]))
+        words=len(re.findall(r'[\u4e00-\u9fff]|[a-zA-Z0-9_]+',parts[2]))
         minutes=max(1,round(words/220))
-        posts.append(dict(slug=slug,title=title,date=date,kind=kind,description=str(meta.get('summary','')),content=content,toc=md.toc if md.toc_tokens else '',minutes=minutes))
+        posts.append(dict(slug=slug,title=title,date=date,kind='Technical note' if kind=='Research note' else kind,description=str(meta.get('summary','')),content=content,toc=md.toc if md.toc_tokens else '',minutes=minutes))
     posts.sort(key=lambda p:(p['date'],p['slug']), reverse=True)
     rows=''
     year=None
@@ -75,7 +75,13 @@ def build(out):
         rows+=f'''<article class="entry"><div class="entry-meta"><time datetime="{p['date']}">{p['date']:%b %d}</time><span>{esc(p['kind'])}</span></div><div><h3><span class="entry-star" aria-hidden="true">✦</span><a href="/writing/{p['slug']}/">{esc(p['title'])}</a></h3></div><a class="entry-arrow" href="/writing/{p['slug']}/" aria-label="Read {esc(p['title'])}">↗</a></article>'''
     if year is not None: rows+='</div>'
     if not rows: rows='<p class="empty">Nothing published yet.</p>'
-    body=f'''<header class="writing-hero"><h1>Writing<span aria-hidden="true">.</span></h1><p>Essays &amp; notes</p></header>
+    horizon=(ROOT/'writing/horizon.svg').read_text()
+    desk=dest/'desk'
+    desk.mkdir()
+    editor=(ROOT/'writing/desk.html').read_text().replace('<!-- horizon -->',horizon)
+    (desk/'index.html').write_text(shell('Writing desk','A personal Markdown desk for essays and technical notes.',editor,'/writing/desk/'))
+    body=f'''<header class="harbour"><div><p class="eyebrow">Essays &amp; technical notes</p><h1>Writing<span>.</span></h1>
+<a class="ink" href="/writing/desk/">✎ &nbsp; Start writing</a></div>{horizon}</header>
 <section class="archive" aria-label="Published writing">{rows}</section>'''
     (dest/'index.html').write_text(shell('Writing','Essays, research notes and observations by Boshi Zhang.',body,'/writing/'))
     for i,p in enumerate(posts):
@@ -96,7 +102,7 @@ def build(out):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'_site');parser.add_argument('--new',help='Create a Markdown draft with this URL slug');args=parser.parse_args()
     if args.new:
-        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',args.new):parser.error('Use a lowercase hyphenated slug')
+        if args.new=='desk' or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',args.new):parser.error('Use a lowercase hyphenated slug')
         p=ROOT/'content/posts'/f'{args.new}.md'
         with p.open('x') as f:f.write(f'---\ntitle: "Untitled"\ndate: {dt.date.today()}\nkind: Essay\nsummary: ""\ndraft: true\n---\n\nWrite here.\n')
         print(f'Draft created: {p}')

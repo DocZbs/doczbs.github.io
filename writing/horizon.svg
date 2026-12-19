@@ -1,0 +1,14 @@
+<svg class="horizon" viewBox="0 0 500 150" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="357" cy="61" r="36" fill="var(--gold)" stroke="none"/>
+<circle cx="357" cy="61" r="44" stroke="var(--gold)" stroke-dasharray="1 5"/>
+<path opacity=".42" d="M42 109H477M155 116h133m39 0h80M22 123h109m213 0h111m-278 9h112m36 0h50m-83 8h41"/>
+<path fill="var(--tint)" d="M301 109q41-10 69-17l35-15 15 1 28-11 30 9v33z"/>
+<path d="M375 99l36-13 19 1 31-12M408 79h44m-41-3h38m-34-1V56m5 0v19m6 0V56m6 0v19m6 0V56m6 0v19M411 55h37l-18-9z"/>
+<g class="sailing" stroke-width="1.5">
+<path fill="var(--card)" d="M149 97Q179 85 199 29V97ZM206 42L235 96H206Z"/>
+<path d="M200 25v77m-67-4q49 10 116 0l-17 12h-84z" fill="currentColor"/>
+<path fill="var(--gold)" stroke="none" d="M201 25l-22 6 22 4z"/>
+</g>
+<path d="M254 46q7-3 12 3 1-6 10-9m-37-10q5-1 8 3 3-5 8-5m-145 43h32m-64 5h34m-41 0H44"/>
+<path stroke="var(--gold)" d="M94 29v14m-7-7h14m197 34v9m-5-4h10"/>
+</svg>
